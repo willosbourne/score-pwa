@@ -1,6 +1,6 @@
 class PlayerCard extends HTMLElement {
   static get observedAttributes() {
-    return ['player-id', 'player-name', 'score'];
+    return ['player-id', 'player-name', 'score', 'position', 'total'];
   }
 
   constructor() {
@@ -27,6 +27,8 @@ class PlayerCard extends HTMLElement {
     const playerId = this.getAttribute('player-id');
     const playerName = this.getAttribute('player-name');
     const score = this.getAttribute('score') || '0';
+    const position = this.getAttribute('position');
+    const total = this.getAttribute('total');
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -52,6 +54,13 @@ class PlayerCard extends HTMLElement {
         .player-info {
           text-align: center;
           width: 100%;
+        }
+
+        .player-position {
+          font-size: 0.875rem;
+          font-weight: 500;
+          color: var(--sl-color-neutral-500);
+          margin-bottom: 0.25rem;
         }
 
         .player-name {
@@ -115,6 +124,7 @@ class PlayerCard extends HTMLElement {
 
         <div class="card-content">
           <div class="player-info">
+            ${position && total ? `<div class="player-position">#${position}/${total}</div>` : ''}
             <div class="player-name">${playerName}</div>
             <div class="player-score">${score}</div>
           </div>

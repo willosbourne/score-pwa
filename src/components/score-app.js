@@ -123,11 +123,18 @@ class ScoreApp extends HTMLElement {
       `;
     }
 
-    return this.players.map(player => `
+    const total = this.players.length;
+
+    // Sort players by score (highest first) and assign positions
+    const sortedPlayers = [...this.players].sort((a, b) => b.score - a.score);
+
+    return sortedPlayers.map((player, index) => `
       <player-card
         player-id="${player.id}"
         player-name="${player.name}"
         score="${player.score}"
+        position="${index + 1}"
+        total="${total}"
       ></player-card>
     `).join('');
   }
