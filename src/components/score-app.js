@@ -5,13 +5,17 @@ class ScoreApp extends HTMLElement {
     super();
     this.attachShadow({ mode: 'open' });
     this.players = [];
+    this.eventListenersAttached = false;
   }
 
   connectedCallback() {
     this.loadPlayers();
     this.render();
-    this.attachEventListeners();
-    this.setupStorageListener();
+    if (!this.eventListenersAttached) {
+      this.attachEventListeners();
+      this.setupStorageListener();
+      this.eventListenersAttached = true;
+    }
   }
 
   loadPlayers() {
@@ -100,7 +104,7 @@ class ScoreApp extends HTMLElement {
       </div>
     `;
 
-    this.attachEventListeners();
+    this.attachMenuEventListeners();
   }
 
   renderPlayers() {
@@ -123,6 +127,7 @@ class ScoreApp extends HTMLElement {
   }
 
   attachEventListeners() {
+    // Listen for player-added on this element (bubbles from add-player-form)
     this.addEventListener('player-added', (e) => {
       try {
         playerManager.addPlayer(e.detail.name);
@@ -134,6 +139,7 @@ class ScoreApp extends HTMLElement {
       }
     });
 
+    // Listen for player-remove on this element (bubbles from player-card)
     this.addEventListener('player-remove', (e) => {
       try {
         playerManager.removePlayer(e.detail.playerId);
@@ -145,7 +151,8 @@ class ScoreApp extends HTMLElement {
       }
     });
 
-    this.addEventListener('score-change', (e) => {
+    // Listen for score-change on document (dialog is in body, not in score-app)
+    document.addEventListener('score-change', (e) => {
       try {
         playerManager.updateScore(e.detail.playerId, e.detail.delta);
         this.loadPlayers();
@@ -155,7 +162,9 @@ class ScoreApp extends HTMLElement {
         alert('Failed to update score: ' + error.message);
       }
     });
+  }
 
+  attachMenuEventListeners() {
     const resetScoresBtn = this.shadowRoot.querySelector('.reset-scores');
     if (resetScoresBtn) {
       resetScoresBtn.addEventListener('click', () => {

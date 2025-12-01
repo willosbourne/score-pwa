@@ -6,11 +6,15 @@ class PlayerCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
+    this.eventListenersAttached = false;
   }
 
   connectedCallback() {
     this.render();
-    this.attachEventListeners();
+    if (!this.eventListenersAttached) {
+      this.attachEventListeners();
+      this.eventListenersAttached = true;
+    }
   }
 
   attributeChangedCallback() {
@@ -73,6 +77,15 @@ class PlayerCard extends HTMLElement {
           min-width: 60px;
           min-height: 60px;
           font-size: 1.5rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        sl-icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
 
         sl-icon-button {
@@ -121,8 +134,6 @@ class PlayerCard extends HTMLElement {
         </div>
       </sl-card>
     `;
-
-    this.attachEventListeners();
   }
 
   attachEventListeners() {

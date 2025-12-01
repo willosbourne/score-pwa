@@ -32,3 +32,6 @@ lerna-debug.log*
 # PWA
 dev-dist/
 *.local
+
+# Playwright MCP
+.playwright-mcp/
