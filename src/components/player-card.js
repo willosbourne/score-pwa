@@ -45,13 +45,13 @@ class PlayerCard extends HTMLElement {
 
         .card-content {
           display: flex;
-          align-items: center;
+          flex-direction: column;
           gap: 1rem;
         }
 
         .player-info {
-          flex: 1;
           text-align: center;
+          width: 100%;
         }
 
         .player-name {
@@ -59,6 +59,9 @@ class PlayerCard extends HTMLElement {
           font-weight: 600;
           margin-bottom: 0.5rem;
           color: var(--sl-color-neutral-900);
+          word-break: break-word;
+          overflow-wrap: break-word;
+          hyphens: auto;
         }
 
         .player-score {
@@ -70,7 +73,9 @@ class PlayerCard extends HTMLElement {
 
         .controls {
           display: flex;
-          gap: 1rem;
+          justify-content: center;
+          gap: 2rem;
+          align-items: center;
         }
 
         sl-button::part(base) {
@@ -109,28 +114,30 @@ class PlayerCard extends HTMLElement {
         ></sl-icon-button>
 
         <div class="card-content">
-          <sl-button
-            variant="danger"
-            size="large"
-            circle
-            class="subtract-btn"
-          >
-            <sl-icon name="dash" style="font-size: 2rem;"></sl-icon>
-          </sl-button>
-
           <div class="player-info">
             <div class="player-name">${playerName}</div>
             <div class="player-score">${score}</div>
           </div>
 
-          <sl-button
-            variant="success"
-            size="large"
-            circle
-            class="add-btn"
-          >
-            <sl-icon name="plus" style="font-size: 2rem;"></sl-icon>
-          </sl-button>
+          <div class="controls">
+            <sl-button
+              variant="danger"
+              size="large"
+              circle
+              class="subtract-btn"
+            >
+              <sl-icon name="dash" style="font-size: 2rem;"></sl-icon>
+            </sl-button>
+
+            <sl-button
+              variant="success"
+              size="large"
+              circle
+              class="add-btn"
+            >
+              <sl-icon name="plus" style="font-size: 2rem;"></sl-icon>
+            </sl-button>
+          </div>
         </div>
       </sl-card>
     `;

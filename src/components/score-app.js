@@ -59,6 +59,12 @@ class ScoreApp extends HTMLElement {
           margin-top: 1.5rem;
         }
 
+        player-card {
+          max-width: 500px;
+          margin-left: auto;
+          margin-right: auto;
+        }
+
         .empty-state {
           text-align: center;
           padding: 3rem 1rem;
