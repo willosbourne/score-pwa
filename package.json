@@ -1,0 +1,29 @@
+{
+  "name": "score-pwa",
+  "version": "1.0.0",
+  "description": "Simple scoring web app for playing games that require a score keeper to sum the score for multiple people.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/willosbourne/score-pwa.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/willosbourne/score-pwa/issues"
+  },
+  "homepage": "https://github.com/willosbourne/score-pwa#readme",
+  "dependencies": {
+    "@shoelace-style/shoelace": "^2.20.1"
+  },
+  "devDependencies": {
+    "vite": "^7.2.6",
+    "vite-plugin-pwa": "^1.2.0"
+  }
+}

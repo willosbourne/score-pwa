@@ -1,0 +1,199 @@
+import { playerManager } from '../services/player-manager.js';
+
+class ScoreApp extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' });
+    this.players = [];
+  }
+
+  connectedCallback() {
+    this.loadPlayers();
+    this.render();
+    this.attachEventListeners();
+    this.setupStorageListener();
+  }
+
+  loadPlayers() {
+    this.players = playerManager.getAllPlayers();
+  }
+
+  render() {
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host {
+          display: block;
+          max-width: 600px;
+          margin: 0 auto;
+          padding: 1rem;
+          min-height: 100vh;
+        }
+
+        header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 1rem 0;
+          margin-bottom: 1rem;
+        }
+
+        h1 {
+          margin: 0;
+          font-size: 2rem;
+          color: var(--sl-color-neutral-900);
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        .menu-button::part(base) {
+          min-width: 44px;
+          min-height: 44px;
+        }
+
+        .players-container {
+          margin-top: 1.5rem;
+        }
+
+        .empty-state {
+          text-align: center;
+          padding: 3rem 1rem;
+          color: var(--sl-color-neutral-600);
+        }
+
+        .empty-state sl-icon {
+          font-size: 4rem;
+          margin-bottom: 1rem;
+          opacity: 0.5;
+        }
+
+        .empty-state p {
+          font-size: 1.125rem;
+          margin: 0;
+        }
+      </style>
+
+      <header>
+        <h1>
+          <sl-icon name="trophy"></sl-icon>
+          Score Keeper
+        </h1>
+        <sl-dropdown>
+          <sl-icon-button slot="trigger" name="three-dots-vertical" label="Menu" class="menu-button"></sl-icon-button>
+          <sl-menu>
+            <sl-menu-item class="reset-scores">
+              <sl-icon slot="prefix" name="arrow-counterclockwise"></sl-icon>
+              Reset All Scores
+            </sl-menu-item>
+            <sl-menu-item class="clear-all" style="color: var(--sl-color-danger-600);">
+              <sl-icon slot="prefix" name="trash"></sl-icon>
+              Clear All Players
+            </sl-menu-item>
+          </sl-menu>
+        </sl-dropdown>
+      </header>
+
+      <add-player-form></add-player-form>
+
+      <div class="players-container">
+        ${this.renderPlayers()}
+      </div>
+    `;
+
+    this.attachEventListeners();
+  }
+
+  renderPlayers() {
+    if (this.players.length === 0) {
+      return `
+        <div class="empty-state">
+          <sl-icon name="person-plus"></sl-icon>
+          <p>Add your first player to get started!</p>
+        </div>
+      `;
+    }
+
+    return this.players.map(player => `
+      <player-card
+        player-id="${player.id}"
+        player-name="${player.name}"
+        score="${player.score}"
+      ></player-card>
+    `).join('');
+  }
+
+  attachEventListeners() {
+    this.addEventListener('player-added', (e) => {
+      try {
+        playerManager.addPlayer(e.detail.name);
+        this.loadPlayers();
+        this.render();
+      } catch (error) {
+        console.error('Error adding player:', error);
+        alert('Failed to add player: ' + error.message);
+      }
+    });
+
+    this.addEventListener('player-remove', (e) => {
+      try {
+        playerManager.removePlayer(e.detail.playerId);
+        this.loadPlayers();
+        this.render();
+      } catch (error) {
+        console.error('Error removing player:', error);
+        alert('Failed to remove player: ' + error.message);
+      }
+    });
+
+    this.addEventListener('score-change', (e) => {
+      try {
+        playerManager.updateScore(e.detail.playerId, e.detail.delta);
+        this.loadPlayers();
+        this.render();
+      } catch (error) {
+        console.error('Error updating score:', error);
+        alert('Failed to update score: ' + error.message);
+      }
+    });
+
+    const resetScoresBtn = this.shadowRoot.querySelector('.reset-scores');
+    if (resetScoresBtn) {
+      resetScoresBtn.addEventListener('click', () => {
+        if (confirm('Reset all scores to 0?')) {
+          playerManager.resetAllScores();
+          this.loadPlayers();
+          this.render();
+        }
+      });
+    }
+
+    const clearAllBtn = this.shadowRoot.querySelector('.clear-all');
+    if (clearAllBtn) {
+      clearAllBtn.addEventListener('click', () => {
+        if (confirm('Remove all players? This cannot be undone.')) {
+          playerManager.clearAllPlayers();
+          this.loadPlayers();
+          this.render();
+        }
+      });
+    }
+  }
+
+  setupStorageListener() {
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'score-pwa-players') {
+        this.loadPlayers();
+        this.render();
+      }
+    });
+
+    ['player-added', 'player-removed', 'score-updated', 'scores-reset', 'players-cleared'].forEach(eventName => {
+      window.addEventListener(eventName, () => {
+        this.loadPlayers();
+        this.render();
+      });
+    });
+  }
+}
+
+customElements.define('score-app', ScoreApp);
